@@ -1,0 +1,324 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { 
+  LearningPath, 
+  LearningAnalytics, 
+  PerformanceInsight,
+  AIRecommendation 
+} from '@/types';
+import { analyticsService } from '@/lib/analyticsService';
+
+interface AnalyticsDashboardProps {
+  path: LearningPath;
+  userId: string;
+}
+
+export default function AnalyticsDashboard({ path, userId }: AnalyticsDashboardProps) {
+  const [analytics, setAnalytics] = useState<LearningAnalytics | null>(null);
+  const [insights, setInsights] = useState<PerformanceInsight[]>([]);
+  const [recommendations, setRecommendations] = useState<AIRecommendation[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showRecommendations, setShowRecommendations] = useState(true);
+
+  useEffect(() => {
+    loadAnalytics();
+  }, [path, userId]);
+
+  const loadAnalytics = async () => {
+    setLoading(true);
+    try {
+      // Calculate analytics
+      const calculatedAnalytics = analyticsService.calculateAnalytics(userId, path);
+      setAnalytics(calculatedAnalytics);
+
+      // Generate insights
+      const generatedInsights = analyticsService.generateInsights(calculatedAnalytics);
+      setInsights(generatedInsights);
+
+      // Generate AI recommendations
+      const generatedRecommendations = await analyticsService.generateRecommendations(
+        calculatedAnalytics,
+        path
+      );
+      setRecommendations(generatedRecommendations);
+    } catch (error) {
+      console.error('Error loading analytics:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getCategoryColor = (category: string) => {
+    switch (category) {
+      case 'strength': return 'bg-green-100 text-green-800 border-green-300';
+      case 'weakness': return 'bg-red-100 text-red-800 border-red-300';
+      case 'improvement': return 'bg-blue-100 text-blue-800 border-blue-300';
+      case 'consistency': return 'bg-purple-100 text-purple-800 border-purple-300';
+      default: return 'bg-gray-100 text-gray-800 border-gray-300';
+    }
+  };
+
+  const getCategoryIcon = (category: string) => {
+    switch (category) {
+      case 'strength': return '💪';
+      case 'weakness': return '⚠️';
+      case 'improvement': return '📈';
+      case 'consistency': return '🎯';
+      default: return '📊';
+    }
+  };
+
+  const getRecommendationIcon = (type: string) => {
+    switch (type) {
+      case 'motivational': return '🌟';
+      case 'focus_area': return '🎯';
+      case 'difficulty_adjustment': return '⚖️';
+      case 'next_steps': return '🚀';
+      default: return '💡';
+    }
+  };
+
+  const getRecommendationColor = (priority: string) => {
+    switch (priority) {
+      case 'high': return 'border-l-red-500 bg-red-50';
+      case 'medium': return 'border-l-yellow-500 bg-yellow-50';
+      case 'low': return 'border-l-blue-500 bg-blue-50';
+      default: return 'border-l-gray-500 bg-gray-50';
+    }
+  };
+
+  const getDifficultyBadge = (difficulty: 'easy' | 'medium' | 'hard') => {
+    const colors = {
+      easy: 'bg-green-100 text-green-800',
+      medium: 'bg-yellow-100 text-yellow-800',
+      hard: 'bg-red-100 text-red-800'
+    };
+    return (
+      <span className={`px-2 py-1 rounded-full text-xs font-medium ${colors[difficulty]}`}>
+        {difficulty.toUpperCase()}
+      </span>
+    );
+  };
+
+  if (loading) {
+    return (
+      <div className="bg-white rounded-lg p-8 shadow-lg border border-gray-200">
+        <div className="flex items-center justify-center">
+          <div className="animate-spin h-8 w-8 border-4 border-blue-600 border-t-transparent rounded-full"></div>
+          <span className="ml-3 text-gray-600">Loading analytics...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!analytics) {
+    return (
+      <div className="bg-white rounded-lg p-8 shadow-lg border border-gray-200">
+        <p className="text-gray-600 text-center">No analytics data available</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg p-6 text-white shadow-lg">
+        <h2 className="text-3xl font-bold mb-2">📊 Learning Analytics</h2>
+        <p className="text-blue-100">Track your progress and get personalized insights</p>
+      </div>
+
+      {/* Overall Statistics */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="bg-white rounded-lg p-6 shadow-md border border-gray-200">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm font-medium text-gray-600">Overall Accuracy</span>
+            <span className="text-3xl">🎯</span>
+          </div>
+          <div className="text-3xl font-bold text-blue-600">{analytics.overallAccuracy}%</div>
+          <div className="w-full bg-gray-200 rounded-full h-2 mt-3">
+            <div
+              className="bg-blue-600 h-2 rounded-full transition-all"
+              style={{ width: `${analytics.overallAccuracy}%` }}
+            />
+          </div>
+        </div>
+
+        <div className="bg-white rounded-lg p-6 shadow-md border border-gray-200">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm font-medium text-gray-600">Questions Attempted</span>
+            <span className="text-3xl">📝</span>
+          </div>
+          <div className="text-3xl font-bold text-green-600">{analytics.totalQuestionsAttempted}</div>
+          <div className="text-sm text-gray-500 mt-2">
+            {analytics.totalCorrectAnswers} correct
+          </div>
+        </div>
+
+        <div className="bg-white rounded-lg p-6 shadow-md border border-gray-200">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm font-medium text-gray-600">Recommended Level</span>
+            <span className="text-3xl">⚖️</span>
+          </div>
+          <div className="mt-2">
+            {getDifficultyBadge(analytics.recommendedDifficulty)}
+          </div>
+          <div className="text-sm text-gray-500 mt-2">
+            Based on performance
+          </div>
+        </div>
+
+        <div className="bg-white rounded-lg p-6 shadow-md border border-gray-200">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm font-medium text-gray-600">Strong Areas</span>
+            <span className="text-3xl">⭐</span>
+          </div>
+          <div className="text-3xl font-bold text-purple-600">{analytics.strongAreas.length}</div>
+          <div className="text-sm text-gray-500 mt-2">
+            {analytics.weakAreas.length} need focus
+          </div>
+        </div>
+      </div>
+
+      {/* AI Recommendations */}
+      {recommendations.length > 0 && showRecommendations && (
+        <div className="bg-white rounded-lg p-6 shadow-md border border-gray-200">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+              🤖 AI-Powered Recommendations
+            </h3>
+            <button
+              onClick={() => setShowRecommendations(false)}
+              className="text-gray-400 hover:text-gray-600"
+            >
+              ✕
+            </button>
+          </div>
+          <div className="space-y-3">
+            {recommendations.map((rec, index) => (
+              <div
+                key={index}
+                className={`p-4 rounded-lg border-l-4 ${getRecommendationColor(rec.priority)}`}
+              >
+                <div className="flex items-start gap-3">
+                  <span className="text-2xl">{getRecommendationIcon(rec.type)}</span>
+                  <div className="flex-1">
+                    <p className="text-gray-800 font-medium">{rec.message}</p>
+                    {rec.actionable && (
+                      <span className="inline-block mt-2 text-xs bg-white px-2 py-1 rounded border border-gray-300 text-gray-600">
+                        Actionable
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Performance Insights */}
+      {insights.length > 0 && (
+        <div className="bg-white rounded-lg p-6 shadow-md border border-gray-200">
+          <h3 className="text-xl font-bold text-gray-900 mb-4">💡 Performance Insights</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {insights.map((insight, index) => (
+              <div
+                key={index}
+                className={`p-4 rounded-lg border ${getCategoryColor(insight.category)}`}
+              >
+                <div className="flex items-start gap-3">
+                  <span className="text-2xl">{getCategoryIcon(insight.category)}</span>
+                  <div className="flex-1">
+                    <h4 className="font-bold mb-1">{insight.title}</h4>
+                    <p className="text-sm">{insight.description}</p>
+                    {insight.metric !== undefined && (
+                      <div className="mt-2 text-lg font-bold">{insight.metric}%</div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Module Performance Breakdown */}
+      <div className="bg-white rounded-lg p-6 shadow-md border border-gray-200">
+        <h3 className="text-xl font-bold text-gray-900 mb-4">📚 Module Performance</h3>
+        <div className="space-y-4">
+          {analytics.modulePerformances.map((mp, index) => (
+            <div key={index} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex-1">
+                  <h4 className="font-semibold text-gray-900">{mp.moduleName}</h4>
+                  <div className="flex items-center gap-3 mt-1">
+                    <span className="text-sm text-gray-600">
+                      {mp.questionsAttempted} questions attempted
+                    </span>
+                    {mp.completedAt && (
+                      <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">
+                        ✓ Completed
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="text-2xl font-bold text-blue-600">{mp.accuracy}%</div>
+                  {getDifficultyBadge(mp.difficulty)}
+                </div>
+              </div>
+
+              {/* Progress Bar */}
+              <div className="w-full bg-gray-200 rounded-full h-3">
+                <div
+                  className={`h-3 rounded-full transition-all ${
+                    mp.accuracy >= 80 ? 'bg-green-500' :
+                    mp.accuracy >= 60 ? 'bg-yellow-500' :
+                    'bg-red-500'
+                  }`}
+                  style={{ width: `${mp.accuracy}%` }}
+                />
+              </div>
+
+              <div className="mt-2 flex justify-between text-sm text-gray-600">
+                <span>{mp.correctAnswers} correct</span>
+                <span>{mp.questionsAttempted - mp.correctAnswers} incorrect</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Visual Performance Chart */}
+      <div className="bg-white rounded-lg p-6 shadow-md border border-gray-200">
+        <h3 className="text-xl font-bold text-gray-900 mb-4">📈 Performance Visualization</h3>
+        <div className="space-y-6">
+          {/* Accuracy Distribution */}
+          <div>
+            <h4 className="text-sm font-semibold text-gray-700 mb-3">Accuracy by Module</h4>
+            <div className="space-y-2">
+              {analytics.modulePerformances.map((mp, index) => (
+                <div key={index} className="flex items-center gap-3">
+                  <div className="w-32 text-sm text-gray-600 truncate">{mp.moduleName}</div>
+                  <div className="flex-1 bg-gray-200 rounded-full h-6 relative overflow-hidden">
+                    <div
+                      className={`h-6 rounded-full transition-all flex items-center justify-end pr-2 ${
+                        mp.accuracy >= 80 ? 'bg-green-500' :
+                        mp.accuracy >= 60 ? 'bg-yellow-500' :
+                        'bg-red-500'
+                      }`}
+                      style={{ width: `${mp.accuracy}%` }}
+                    >
+                      <span className="text-xs font-bold text-white">{mp.accuracy}%</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

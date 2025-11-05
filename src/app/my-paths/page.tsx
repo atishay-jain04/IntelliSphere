@@ -1,0 +1,292 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { LearningPath, LearningPathModule } from '@/types';
+import { aiService } from '@/lib/aiService';
+import { dbService } from '@/lib/dbService';
+import { useAuth } from '@/contexts/AuthContext';
+import { useRouter } from 'next/navigation';
+import LearningPathCard from '@/components/LearningPathCard';
+import ModuleCard from '@/components/ModuleCard';
+import ModuleDetail from '@/components/ModuleDetail';
+import ProgressTracker from '@/components/ProgressTracker';
+import Link from 'next/link';
+
+type View = 'list' | 'path' | 'module';
+
+export default function MyPathsPage() {
+  const [currentView, setCurrentView] = useState<View>('list');
+  const [learningPaths, setLearningPaths] = useState<LearningPath[]>([]);
+  const [currentPath, setCurrentPath] = useState<LearningPath | null>(null);
+  const [selectedModule, setSelectedModule] = useState<LearningPathModule | null>(null);
+  const [enrichingModule, setEnrichingModule] = useState(false);
+  const { user, loading } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push('/login');
+      return;
+    }
+    if (user) {
+      loadLearningPaths();
+    }
+  }, [user, loading, router]);
+
+  const loadLearningPaths = async () => {
+    if (!user) return;
+    try {
+      const paths = await dbService.getLearningPaths(user.$id);
+      setLearningPaths(paths);
+    } catch (error) {
+      console.error('Error loading paths:', error);
+    }
+  };
+
+  const handleSelectPath = (path: LearningPath) => {
+    setCurrentPath(path);
+    setCurrentView('path');
+  };
+
+  const handleDeletePath = async (path: LearningPath & { documentId?: string }) => {
+    if (!user || !path.documentId) return;
+    
+    const confirmDelete = confirm(`Delete "${path.topic}"? This action cannot be undone.`);
+    if (!confirmDelete) return;
+
+    try {
+      await dbService.deleteLearningPath(path.documentId);
+      setLearningPaths(learningPaths.filter(p => p.id !== path.id));
+      if (currentPath?.id === path.id) {
+        setCurrentPath(null);
+        setCurrentView('list');
+      }
+    } catch (error) {
+      console.error('Error deleting path:', error);
+      alert('Failed to delete learning path. Please try again.');
+    }
+  };
+
+  const handleSelectModule = async (module: LearningPathModule) => {
+    if (!currentPath || !user) return;
+
+    if (!module.summary || !module.questions || module.questions.length === 0) {
+      setEnrichingModule(true);
+      try {
+        const enrichedModule = await aiService.enrichModule(module);
+        
+        const moduleIndex = currentPath.modules.findIndex(m => m.id === module.id);
+        if (moduleIndex !== -1) {
+          currentPath.modules[moduleIndex] = enrichedModule;
+          
+          const pathWithDoc = currentPath as LearningPath & { documentId?: string };
+          if (pathWithDoc.documentId) {
+            await dbService.updateLearningPath(pathWithDoc.documentId, currentPath);
+          }
+          
+          setCurrentPath({ ...currentPath });
+          setSelectedModule(enrichedModule);
+        }
+      } catch (error) {
+        console.error('Error enriching module:', error);
+        alert('Failed to generate module content. Please try again.');
+        setSelectedModule(module);
+      } finally {
+        setEnrichingModule(false);
+      }
+    } else {
+      setSelectedModule(module);
+    }
+    
+    setCurrentView('module');
+  };
+
+  const handleToggleModuleComplete = async (moduleId: string) => {
+    if (!currentPath || !user) return;
+
+    const targetModule = currentPath.modules.find(m => m.id === moduleId);
+    if (targetModule) {
+      targetModule.completed = !targetModule.completed;
+      
+      const completedCount = currentPath.modules.filter(m => m.completed).length;
+      currentPath.progress = Math.round((completedCount / currentPath.modules.length) * 100);
+
+      const pathWithDoc = currentPath as LearningPath & { documentId?: string };
+      if (pathWithDoc.documentId) {
+        try {
+          await dbService.updateLearningPath(pathWithDoc.documentId, currentPath);
+          await loadLearningPaths();
+          setCurrentPath({ ...currentPath });
+        } catch (error) {
+          console.error('Error updating module:', error);
+        }
+      }
+    }
+  };
+
+  const handleAnswerQuestion = async (moduleId: string, questionId: string, answer: number) => {
+    if (!currentPath || !user) return;
+
+    const targetModule = currentPath.modules.find(m => m.id === moduleId);
+    if (!targetModule || !targetModule.questions) return;
+
+    const question = targetModule.questions.find(q => q.id === questionId);
+    if (question) {
+      question.answered = answer;
+      question.isCorrect = answer === question.correctAnswer;
+
+      const pathWithDoc = currentPath as LearningPath & { documentId?: string };
+      if (pathWithDoc.documentId) {
+        try {
+          await dbService.updateLearningPath(pathWithDoc.documentId, currentPath);
+          setCurrentPath({ ...currentPath });
+          const updatedModule = currentPath.modules.find(m => m.id === moduleId);
+          if (updatedModule) {
+            setSelectedModule(updatedModule);
+          }
+        } catch (error) {
+          console.error('Error updating question:', error);
+        }
+      }
+    }
+  };
+
+  const handleBackToModules = () => {
+    setSelectedModule(null);
+    setCurrentView('path');
+  };
+
+  const handleBackToList = () => {
+    setCurrentPath(null);
+    setSelectedModule(null);
+    setCurrentView('list');
+  };
+
+  const handleViewAnalytics = () => {
+    if (!currentPath) return;
+    router.push(`/progress?pathId=${currentPath.id}`);
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center">
+        <div className="text-xl text-gray-600">Loading...</div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return null; // Will redirect in useEffect
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {currentView === 'list' ? (
+          <div className="space-y-8">
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-3xl font-bold text-gray-900">My Learning Paths</h1>
+                <p className="text-gray-600 mt-2">Manage and continue your learning journeys</p>
+              </div>
+              <Link
+                href="/dashboard"
+                className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all font-medium shadow-md hover:shadow-lg"
+              >
+                + Create New Path
+              </Link>
+            </div>
+
+            {learningPaths.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {learningPaths.map((path) => (
+                  <LearningPathCard
+                    key={path.id}
+                    path={path}
+                    onSelect={() => handleSelectPath(path)}
+                    onDelete={() => handleDeletePath(path as LearningPath & { documentId?: string })}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-20 bg-white rounded-lg border-2 border-dashed border-gray-300">
+                <div className="text-6xl mb-4">📚</div>
+                <h3 className="text-2xl font-semibold text-gray-700 mb-2">
+                  No learning paths yet
+                </h3>
+                <p className="text-gray-500 mb-6">
+                  Create your first learning path to get started
+                </p>
+                <Link
+                  href="/dashboard"
+                  className="inline-block px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all font-medium"
+                >
+                  Create Learning Path
+                </Link>
+              </div>
+            )}
+          </div>
+        ) : currentView === 'path' && currentPath ? (
+          <div className="space-y-8">
+            <div className="flex items-start justify-between">
+              <button
+                onClick={handleBackToList}
+                className="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors font-medium"
+              >
+                ← Back to All Paths
+              </button>
+              <button
+                onClick={handleViewAnalytics}
+                className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:from-purple-700 hover:to-pink-700 transition-all font-medium shadow-md hover:shadow-lg flex items-center gap-2"
+              >
+                📊 View Analytics
+              </button>
+            </div>
+
+            <div>
+              <h2 className="text-3xl font-bold text-gray-900 mb-2">{currentPath.topic}</h2>
+              <p className="text-gray-600">{currentPath.description}</p>
+            </div>
+
+            <ProgressTracker path={currentPath} />
+
+            <div>
+              <h3 className="text-2xl font-bold text-gray-900 mb-4">Learning Modules</h3>
+              
+              {enrichingModule && (
+                <div className="mb-4 p-4 bg-purple-50 border border-purple-200 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <div className="animate-spin h-6 w-6 border-3 border-purple-600 border-t-transparent rounded-full"></div>
+                    <div>
+                      <p className="text-purple-800 font-medium">Generating module content with AI...</p>
+                      <p className="text-purple-600 text-sm">Creating summary and practice questions</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {currentPath.modules.map((module) => (
+                  <ModuleCard
+                    key={module.id}
+                    module={module}
+                    onSelect={() => handleSelectModule(module)}
+                    onToggleComplete={() => handleToggleModuleComplete(module.id)}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : currentView === 'module' && selectedModule && currentPath ? (
+          <ModuleDetail
+            module={selectedModule}
+            onBack={handleBackToModules}
+            onAnswerQuestion={(questionId, answer) =>
+              handleAnswerQuestion(selectedModule.id, questionId, answer)
+            }
+          />
+        ) : null}
+      </main>
+    </div>
+  );
+}
