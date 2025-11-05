@@ -1,4 +1,4 @@
-import { LearningPath, LearningPathModule, Question } from '@/types';
+import { LearningPath, Question } from '@/types';
 
 const reactQuestions: Question[] = [
   {

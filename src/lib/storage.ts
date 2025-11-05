@@ -88,13 +88,13 @@ export const storage = {
     const path = this.getLearningPath(pathId);
     if (!path) return;
 
-    const module = path.modules.find(m => m.id === moduleId);
-    if (module) {
-      module.completed = completed;
-      
+    const learningModule = path.modules.find(m => m.id === moduleId);
+    if (learningModule) {
+      learningModule.completed = completed;
+
       const completedCount = path.modules.filter(m => m.completed).length;
       path.progress = Math.round((completedCount / path.modules.length) * 100);
-      
+
       this.saveLearningPath(path);
     }
   },
@@ -103,10 +103,10 @@ export const storage = {
     const path = this.getLearningPath(pathId);
     if (!path) return;
 
-    const module = path.modules.find(m => m.id === moduleId);
-    if (!module || !module.questions) return;
+    const learningModule = path.modules.find(m => m.id === moduleId);
+    if (!learningModule || !learningModule.questions) return;
 
-    const question = module.questions.find(q => q.id === questionId);
+    const question = learningModule.questions.find(q => q.id === questionId);
     if (question) {
       question.answered = answer;
       question.isCorrect = answer === question.correctAnswer;

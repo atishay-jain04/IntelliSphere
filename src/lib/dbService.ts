@@ -130,15 +130,15 @@ export const dbService = {
     }
   },
 
-  mapDocumentToLearningPath(doc: any): LearningPath {
+  mapDocumentToLearningPath(doc: Record<string, unknown>): LearningPath {
     return {
-      id: doc.pathId,
-      topic: doc.topic,
-      description: doc.description,
-      modules: JSON.parse(doc.modules),
-      progress: doc.progress,
-      createdAt: doc.createdAt,
-      documentId: doc.$id
+      id: doc.pathId as string,
+      topic: doc.topic as string,
+      description: doc.description as string,
+      modules: JSON.parse(doc.modules as string),
+      progress: doc.progress as number,
+      createdAt: doc.createdAt as string,
+      documentId: doc.$id as string
     } as LearningPath & { documentId: string };
   }
 };

@@ -38,7 +38,7 @@ export const authService = {
     try {
       const user = await account.get();
       return user as User;
-    } catch (error) {
+    } catch {
       return null;
     }
   },

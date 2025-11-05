@@ -52,8 +52,8 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center">
-        <div className="text-xl text-gray-600">Loading...</div>
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800 flex items-center justify-center">
+        <div className="text-xl text-gray-600 dark:text-gray-300">Loading...</div>
       </div>
     );
   }
@@ -61,14 +61,14 @@ export default function DashboardPage() {
   // Dashboard for non-authenticated users
   if (!user) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div className="text-center py-20">
             <div className="text-6xl mb-6">🎓</div>
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">
+            <h2 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
               Welcome to IntelliSphere Dashboard
             </h2>
-            <p className="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
+            <p className="text-lg text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto">
               Sign in to access your personalized learning dashboard with AI-powered study paths, 
               progress tracking, and analytics.
             </p>
@@ -81,7 +81,7 @@ export default function DashboardPage() {
               </Link>
               <Link
                 href="/login"
-                className="px-8 py-3 bg-white text-gray-700 rounded-lg hover:bg-gray-50 transition-all font-medium text-lg shadow-md border border-gray-200"
+                className="px-8 py-3 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-all font-medium text-lg shadow-md border border-gray-200 dark:border-gray-700"
               >
                 Sign In
               </Link>
@@ -89,24 +89,24 @@ export default function DashboardPage() {
 
             {/* Feature Preview */}
             <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
-              <div className="bg-white rounded-lg p-6 shadow-md border border-gray-200">
+              <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md border border-gray-200 dark:border-gray-700">
                 <div className="text-3xl mb-3">📚</div>
-                <h3 className="font-bold text-gray-900 mb-2">Learning Paths</h3>
-                <p className="text-sm text-gray-600">
+                <h3 className="font-bold text-gray-900 dark:text-white mb-2">Learning Paths</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
                   Create and manage AI-generated learning paths
                 </p>
               </div>
-              <div className="bg-white rounded-lg p-6 shadow-md border border-gray-200">
+              <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md border border-gray-200 dark:border-gray-700">
                 <div className="text-3xl mb-3">📊</div>
-                <h3 className="font-bold text-gray-900 mb-2">Track Progress</h3>
-                <p className="text-sm text-gray-600">
+                <h3 className="font-bold text-gray-900 dark:text-white mb-2">Track Progress</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
                   Monitor your learning with detailed analytics
                 </p>
               </div>
-              <div className="bg-white rounded-lg p-6 shadow-md border border-gray-200">
+              <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md border border-gray-200 dark:border-gray-700">
                 <div className="text-3xl mb-3">🎯</div>
-                <h3 className="font-bold text-gray-900 mb-2">Adaptive Tests</h3>
-                <p className="text-sm text-gray-600">
+                <h3 className="font-bold text-gray-900 dark:text-white mb-2">Adaptive Tests</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
                   Practice with difficulty-adjusted questions
                 </p>
               </div>
@@ -119,7 +119,7 @@ export default function DashboardPage() {
 
   // Dashboard for authenticated users
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="space-y-8">
           {/* Welcome Header */}
@@ -134,37 +134,37 @@ export default function DashboardPage() {
 
           {/* Quick Stats */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Link href="/my-paths" className="bg-white rounded-lg p-6 shadow-md border border-gray-200 hover:shadow-lg transition-shadow">
+            <Link href="/my-paths" className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">My Learning Paths</span>
+                <span className="text-sm font-medium text-gray-600 dark:text-gray-400">My Learning Paths</span>
                 <span className="text-2xl">📚</span>
               </div>
               <div className="text-3xl font-bold text-blue-600">View All →</div>
             </Link>
 
-            <Link href="/progress" className="bg-white rounded-lg p-6 shadow-md border border-gray-200 hover:shadow-lg transition-shadow">
+            <Link href="/progress" className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Progress & Analytics</span>
+                <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Progress & Analytics</span>
                 <span className="text-2xl">📊</span>
               </div>
               <div className="text-3xl font-bold text-green-600">View Stats →</div>
             </Link>
 
-            <div className="bg-white rounded-lg p-6 shadow-md border border-gray-200">
+            <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md border border-gray-200 dark:border-gray-700">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Account</span>
+                <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Account</span>
                 <span className="text-2xl">👤</span>
               </div>
-              <div className="text-lg font-medium text-gray-700">{user.email}</div>
+              <div className="text-lg font-medium text-gray-700 dark:text-gray-300">{user.email}</div>
             </div>
           </div>
 
           {/* Create New Path Section */}
-          <div className="bg-white rounded-xl p-8 shadow-lg border border-gray-200">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-8 shadow-lg border border-gray-200 dark:border-gray-700">
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
               Create New Learning Path
             </h2>
-            <p className="text-gray-600 mb-6">
+            <p className="text-gray-600 dark:text-gray-400 mb-6">
               Enter any topic and get a personalized learning path with summaries and practice questions
             </p>
 
@@ -180,11 +180,11 @@ export default function DashboardPage() {
           </div>
 
           {/* Upload Materials Section */}
-          <div className="bg-white rounded-xl p-8 shadow-lg border border-gray-200">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-8 shadow-lg border border-gray-200 dark:border-gray-700">
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
               Or Upload Study Materials
             </h2>
-            <p className="text-gray-600 mb-6">
+            <p className="text-gray-600 dark:text-gray-400 mb-6">
               Upload your documents and let AI create a structured learning path for you
             </p>
             <FileUpload 
@@ -197,26 +197,26 @@ export default function DashboardPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Link 
               href="/my-paths"
-              className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg p-6 border-2 border-purple-200 hover:border-purple-400 transition-colors"
+              className="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-lg p-6 border-2 border-purple-200 dark:border-purple-700 hover:border-purple-400 dark:hover:border-purple-500 transition-colors"
             >
               <div className="flex items-center gap-4">
                 <div className="text-4xl">📚</div>
                 <div>
-                  <h3 className="font-bold text-gray-900 mb-1">Browse My Paths</h3>
-                  <p className="text-sm text-gray-600">View and continue your learning paths</p>
+                  <h3 className="font-bold text-gray-900 dark:text-white mb-1">Browse My Paths</h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">View and continue your learning paths</p>
                 </div>
               </div>
             </Link>
 
             <Link 
               href="/progress"
-              className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-lg p-6 border-2 border-blue-200 hover:border-blue-400 transition-colors"
+              className="bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-lg p-6 border-2 border-blue-200 dark:border-blue-700 hover:border-blue-400 dark:hover:border-blue-500 transition-colors"
             >
               <div className="flex items-center gap-4">
                 <div className="text-4xl">📊</div>
                 <div>
-                  <h3 className="font-bold text-gray-900 mb-1">View Analytics</h3>
-                  <p className="text-sm text-gray-600">Track your learning progress and performance</p>
+                  <h3 className="font-bold text-gray-900 dark:text-white mb-1">View Analytics</h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">Track your learning progress and performance</p>
                 </div>
               </div>
             </Link>

@@ -31,6 +31,7 @@ export default function MyPathsPage() {
     if (user) {
       loadLearningPaths();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, loading, router]);
 
   const loadLearningPaths = async () => {
@@ -169,8 +170,8 @@ export default function MyPathsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center">
-        <div className="text-xl text-gray-600">Loading...</div>
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800 flex items-center justify-center">
+        <div className="text-xl text-gray-600 dark:text-gray-300">Loading...</div>
       </div>
     );
   }
@@ -180,14 +181,14 @@ export default function MyPathsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {currentView === 'list' ? (
           <div className="space-y-8">
             <div className="flex items-center justify-between">
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">My Learning Paths</h1>
-                <p className="text-gray-600 mt-2">Manage and continue your learning journeys</p>
+                <h1 className="text-3xl font-bold text-gray-900 dark:text-white">My Learning Paths</h1>
+                <p className="text-gray-600 dark:text-gray-300 mt-2">Manage and continue your learning journeys</p>
               </div>
               <Link
                 href="/dashboard"
@@ -209,12 +210,12 @@ export default function MyPathsPage() {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-20 bg-white rounded-lg border-2 border-dashed border-gray-300">
+              <div className="text-center py-20 bg-white dark:bg-gray-800 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600">
                 <div className="text-6xl mb-4">📚</div>
-                <h3 className="text-2xl font-semibold text-gray-700 mb-2">
+                <h3 className="text-2xl font-semibold text-gray-700 dark:text-gray-200 mb-2">
                   No learning paths yet
                 </h3>
-                <p className="text-gray-500 mb-6">
+                <p className="text-gray-500 dark:text-gray-400 mb-6">
                   Create your first learning path to get started
                 </p>
                 <Link
@@ -231,7 +232,7 @@ export default function MyPathsPage() {
             <div className="flex items-start justify-between">
               <button
                 onClick={handleBackToList}
-                className="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors font-medium"
+                className="flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 rounded-lg transition-colors font-medium"
               >
                 ← Back to All Paths
               </button>
@@ -244,22 +245,22 @@ export default function MyPathsPage() {
             </div>
 
             <div>
-              <h2 className="text-3xl font-bold text-gray-900 mb-2">{currentPath.topic}</h2>
-              <p className="text-gray-600">{currentPath.description}</p>
+              <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">{currentPath.topic}</h2>
+              <p className="text-gray-600 dark:text-gray-300">{currentPath.description}</p>
             </div>
 
             <ProgressTracker path={currentPath} />
 
             <div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-4">Learning Modules</h3>
+              <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">Learning Modules</h3>
               
               {enrichingModule && (
-                <div className="mb-4 p-4 bg-purple-50 border border-purple-200 rounded-lg">
+                <div className="mb-4 p-4 bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-lg">
                   <div className="flex items-center gap-3">
                     <div className="animate-spin h-6 w-6 border-3 border-purple-600 border-t-transparent rounded-full"></div>
                     <div>
-                      <p className="text-purple-800 font-medium">Generating module content with AI...</p>
-                      <p className="text-purple-600 text-sm">Creating summary and practice questions</p>
+                      <p className="text-purple-800 dark:text-purple-300 font-medium">Generating module content with AI...</p>
+                      <p className="text-purple-600 dark:text-purple-400 text-sm">Creating summary and practice questions</p>
                     </div>
                   </div>
                 </div>

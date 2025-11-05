@@ -4,23 +4,23 @@ import Link from 'next/link';
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         {/* Hero Section */}
         <div className="text-center mb-16">
           <div className="text-6xl mb-6">🎓</div>
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-            About <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">IntelliSphere</span>
+          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">
+            About <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">IntelliSphere</span>
           </h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
             Your AI-powered study companion designed to transform the way you learn
           </p>
         </div>
 
         {/* Mission Section */}
-        <div className="bg-white rounded-xl p-8 shadow-lg border border-gray-200 mb-12">
-          <h2 className="text-3xl font-bold text-gray-900 mb-4">Our Mission</h2>
-          <p className="text-lg text-gray-600 leading-relaxed">
+        <div className="bg-white dark:bg-gray-800 rounded-xl p-8 shadow-lg border border-gray-200 dark:border-gray-700 mb-12">
+          <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Our Mission</h2>
+          <p className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed">
             IntelliSphere aims to democratize education by providing intelligent, personalized learning experiences 
             powered by AI. We believe that every student deserves a study companion that understands their unique 
             learning style and adapts to their needs.
@@ -29,52 +29,52 @@ export default function AboutPage() {
 
         {/* Features Grid */}
         <div className="mb-12">
-          <h2 className="text-3xl font-bold text-gray-900 mb-8 text-center">What We Offer</h2>
+          <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-8 text-center">What We Offer</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <div className="bg-white rounded-xl p-6 shadow-md border border-gray-200">
+            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-md border border-gray-200 dark:border-gray-700">
               <div className="text-4xl mb-4">🗺️</div>
-              <h3 className="text-xl font-bold text-gray-900 mb-3">AI Learning Paths</h3>
-              <p className="text-gray-600">
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">AI Learning Paths</h3>
+              <p className="text-gray-600 dark:text-gray-400">
                 Generate personalized, structured learning roadmaps for any topic with AI-powered module breakdown.
               </p>
             </div>
 
-            <div className="bg-white rounded-xl p-6 shadow-md border border-gray-200">
+            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-md border border-gray-200 dark:border-gray-700">
               <div className="text-4xl mb-4">📝</div>
-              <h3 className="text-xl font-bold text-gray-900 mb-3">Smart Summaries</h3>
-              <p className="text-gray-600">
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">Smart Summaries</h3>
+              <p className="text-gray-600 dark:text-gray-400">
                 Get concise, comprehensive summaries for each learning module powered by Gemini AI.
               </p>
             </div>
 
-            <div className="bg-white rounded-xl p-6 shadow-md border border-gray-200">
+            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-md border border-gray-200 dark:border-gray-700">
               <div className="text-4xl mb-4">🎯</div>
-              <h3 className="text-xl font-bold text-gray-900 mb-3">Practice Questions</h3>
-              <p className="text-gray-600">
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">Practice Questions</h3>
+              <p className="text-gray-600 dark:text-gray-400">
                 Test your knowledge with AI-generated practice questions and receive instant feedback.
               </p>
             </div>
 
-            <div className="bg-white rounded-xl p-6 shadow-md border border-gray-200">
+            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-md border border-gray-200 dark:border-gray-700">
               <div className="text-4xl mb-4">📊</div>
-              <h3 className="text-xl font-bold text-gray-900 mb-3">Analytics Dashboard</h3>
-              <p className="text-gray-600">
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">Analytics Dashboard</h3>
+              <p className="text-gray-600 dark:text-gray-400">
                 Track your progress with detailed analytics, performance insights, and visual graphs.
               </p>
             </div>
 
-            <div className="bg-white rounded-xl p-6 shadow-md border border-gray-200">
+            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-md border border-gray-200 dark:border-gray-700">
               <div className="text-4xl mb-4">⚖️</div>
-              <h3 className="text-xl font-bold text-gray-900 mb-3">Adaptive Learning</h3>
-              <p className="text-gray-600">
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">Adaptive Learning</h3>
+              <p className="text-gray-600 dark:text-gray-400">
                 Difficulty automatically adjusts based on your performance for optimal learning outcomes.
               </p>
             </div>
 
-            <div className="bg-white rounded-xl p-6 shadow-md border border-gray-200">
+            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-md border border-gray-200 dark:border-gray-700">
               <div className="text-4xl mb-4">📤</div>
-              <h3 className="text-xl font-bold text-gray-900 mb-3">Material Upload</h3>
-              <p className="text-gray-600">
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">Material Upload</h3>
+              <p className="text-gray-600 dark:text-gray-400">
                 Upload your study materials and let AI create structured learning paths automatically.
               </p>
             </div>
@@ -109,42 +109,42 @@ export default function AboutPage() {
         </div>
 
         {/* Development Phases */}
-        <div className="bg-white rounded-xl p-8 shadow-lg border border-gray-200 mb-12">
-          <h2 className="text-3xl font-bold text-gray-900 mb-6">Development Journey</h2>
+        <div className="bg-white dark:bg-gray-800 rounded-xl p-8 shadow-lg border border-gray-200 dark:border-gray-700 mb-12">
+          <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">Development Journey</h2>
           <div className="space-y-4">
-            <div className="flex items-start gap-4 p-4 bg-green-50 rounded-lg border border-green-200">
+            <div className="flex items-start gap-4 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
               <div className="text-2xl">✅</div>
               <div>
-                <h3 className="font-bold text-gray-900">Phase 1: Frontend Prototype</h3>
-                <p className="text-gray-600 text-sm">Built core UI with static data and local storage</p>
+                <h3 className="font-bold text-gray-900 dark:text-white">Phase 1: Frontend Prototype</h3>
+                <p className="text-gray-600 dark:text-gray-400 text-sm">Built core UI with static data and local storage</p>
               </div>
             </div>
-            <div className="flex items-start gap-4 p-4 bg-green-50 rounded-lg border border-green-200">
+            <div className="flex items-start gap-4 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
               <div className="text-2xl">✅</div>
               <div>
-                <h3 className="font-bold text-gray-900">Phase 2: Backend Integration</h3>
-                <p className="text-gray-600 text-sm">Integrated Appwrite for auth, database, and storage</p>
+                <h3 className="font-bold text-gray-900 dark:text-white">Phase 2: Backend Integration</h3>
+                <p className="text-gray-600 dark:text-gray-400 text-sm">Integrated Appwrite for auth, database, and storage</p>
               </div>
             </div>
-            <div className="flex items-start gap-4 p-4 bg-green-50 rounded-lg border border-green-200">
+            <div className="flex items-start gap-4 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
               <div className="text-2xl">✅</div>
               <div>
-                <h3 className="font-bold text-gray-900">Phase 3: AI Integration</h3>
-                <p className="text-gray-600 text-sm">Connected Gemini AI for content generation</p>
+                <h3 className="font-bold text-gray-900 dark:text-white">Phase 3: AI Integration</h3>
+                <p className="text-gray-600 dark:text-gray-400 text-sm">Connected Gemini AI for content generation</p>
               </div>
             </div>
-            <div className="flex items-start gap-4 p-4 bg-green-50 rounded-lg border border-green-200">
+            <div className="flex items-start gap-4 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
               <div className="text-2xl">✅</div>
               <div>
-                <h3 className="font-bold text-gray-900">Phase 4: Adaptive Learning & Analytics</h3>
-                <p className="text-gray-600 text-sm">Implemented analytics dashboard and difficulty adjustment</p>
+                <h3 className="font-bold text-gray-900 dark:text-white">Phase 4: Adaptive Learning & Analytics</h3>
+                <p className="text-gray-600 dark:text-gray-400 text-sm">Implemented analytics dashboard and difficulty adjustment</p>
               </div>
             </div>
-            <div className="flex items-start gap-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+            <div className="flex items-start gap-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
               <div className="text-2xl">🚀</div>
               <div>
-                <h3 className="font-bold text-gray-900">Phase 5: Deployment & Optimization</h3>
-                <p className="text-gray-600 text-sm">Final polish and production deployment (In Progress)</p>
+                <h3 className="font-bold text-gray-900 dark:text-white">Phase 5: Deployment & Optimization</h3>
+                <p className="text-gray-600 dark:text-gray-400 text-sm">Final polish and production deployment (In Progress)</p>
               </div>
             </div>
           </div>

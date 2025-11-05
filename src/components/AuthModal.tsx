@@ -40,8 +40,9 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'login' }: Au
       setEmail('');
       setPassword('');
       setName('');
-    } catch (err: any) {
-      setError(err.message || 'An error occurred');
+    } catch (err: unknown) {
+      const error = err as Error & { message?: string };
+      setError(error.message || 'An error occurred');
     } finally {
       setLoading(false);
     }

@@ -23,6 +23,7 @@ export default function AnalyticsDashboard({ path, userId }: AnalyticsDashboardP
 
   useEffect(() => {
     loadAnalytics();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path, userId]);
 
   const loadAnalytics = async () => {
@@ -103,10 +104,10 @@ export default function AnalyticsDashboard({ path, userId }: AnalyticsDashboardP
 
   if (loading) {
     return (
-      <div className="bg-white rounded-lg p-8 shadow-lg border border-gray-200">
+      <div className="bg-white dark:bg-gray-800 rounded-lg p-8 shadow-lg border border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-center">
-          <div className="animate-spin h-8 w-8 border-4 border-blue-600 border-t-transparent rounded-full"></div>
-          <span className="ml-3 text-gray-600">Loading analytics...</span>
+          <div className="animate-spin h-8 w-8 border-4 border-blue-600 dark:border-blue-500 border-t-transparent rounded-full"></div>
+          <span className="ml-3 text-gray-600 dark:text-gray-400">Loading analytics...</span>
         </div>
       </div>
     );
@@ -114,8 +115,8 @@ export default function AnalyticsDashboard({ path, userId }: AnalyticsDashboardP
 
   if (!analytics) {
     return (
-      <div className="bg-white rounded-lg p-8 shadow-lg border border-gray-200">
-        <p className="text-gray-600 text-center">No analytics data available</p>
+      <div className="bg-white dark:bg-gray-800 rounded-lg p-8 shadow-lg border border-gray-200 dark:border-gray-700">
+        <p className="text-gray-600 dark:text-gray-400 text-center">No analytics data available</p>
       </div>
     );
   }
@@ -130,51 +131,51 @@ export default function AnalyticsDashboard({ path, userId }: AnalyticsDashboardP
 
       {/* Overall Statistics */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-white rounded-lg p-6 shadow-md border border-gray-200">
+        <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md border border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-gray-600">Overall Accuracy</span>
+            <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Overall Accuracy</span>
             <span className="text-3xl">🎯</span>
           </div>
-          <div className="text-3xl font-bold text-blue-600">{analytics.overallAccuracy}%</div>
-          <div className="w-full bg-gray-200 rounded-full h-2 mt-3">
+          <div className="text-3xl font-bold text-blue-600 dark:text-blue-400">{analytics.overallAccuracy}%</div>
+          <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mt-3">
             <div
-              className="bg-blue-600 h-2 rounded-full transition-all"
+              className="bg-blue-600 dark:bg-blue-500 h-2 rounded-full transition-all"
               style={{ width: `${analytics.overallAccuracy}%` }}
             />
           </div>
         </div>
 
-        <div className="bg-white rounded-lg p-6 shadow-md border border-gray-200">
+        <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md border border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-gray-600">Questions Attempted</span>
+            <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Questions Attempted</span>
             <span className="text-3xl">📝</span>
           </div>
-          <div className="text-3xl font-bold text-green-600">{analytics.totalQuestionsAttempted}</div>
-          <div className="text-sm text-gray-500 mt-2">
+          <div className="text-3xl font-bold text-green-600 dark:text-green-400">{analytics.totalQuestionsAttempted}</div>
+          <div className="text-sm text-gray-500 dark:text-gray-400 mt-2">
             {analytics.totalCorrectAnswers} correct
           </div>
         </div>
 
-        <div className="bg-white rounded-lg p-6 shadow-md border border-gray-200">
+        <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md border border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-gray-600">Recommended Level</span>
+            <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Recommended Level</span>
             <span className="text-3xl">⚖️</span>
           </div>
           <div className="mt-2">
             {getDifficultyBadge(analytics.recommendedDifficulty)}
           </div>
-          <div className="text-sm text-gray-500 mt-2">
+          <div className="text-sm text-gray-500 dark:text-gray-400 mt-2">
             Based on performance
           </div>
         </div>
 
-        <div className="bg-white rounded-lg p-6 shadow-md border border-gray-200">
+        <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md border border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-gray-600">Strong Areas</span>
+            <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Strong Areas</span>
             <span className="text-3xl">⭐</span>
           </div>
-          <div className="text-3xl font-bold text-purple-600">{analytics.strongAreas.length}</div>
-          <div className="text-sm text-gray-500 mt-2">
+          <div className="text-3xl font-bold text-purple-600 dark:text-purple-400">{analytics.strongAreas.length}</div>
+          <div className="text-sm text-gray-500 dark:text-gray-400 mt-2">
             {analytics.weakAreas.length} need focus
           </div>
         </div>
@@ -182,14 +183,14 @@ export default function AnalyticsDashboard({ path, userId }: AnalyticsDashboardP
 
       {/* AI Recommendations */}
       {recommendations.length > 0 && showRecommendations && (
-        <div className="bg-white rounded-lg p-6 shadow-md border border-gray-200">
+        <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md border border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
               🤖 AI-Powered Recommendations
             </h3>
             <button
               onClick={() => setShowRecommendations(false)}
-              className="text-gray-400 hover:text-gray-600"
+              className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 transition-colors"
             >
               ✕
             </button>
@@ -198,14 +199,14 @@ export default function AnalyticsDashboard({ path, userId }: AnalyticsDashboardP
             {recommendations.map((rec, index) => (
               <div
                 key={index}
-                className={`p-4 rounded-lg border-l-4 ${getRecommendationColor(rec.priority)}`}
+                className={`p-4 rounded-lg border-l-4 dark:bg-gray-700/50 ${getRecommendationColor(rec.priority)}`}
               >
                 <div className="flex items-start gap-3">
                   <span className="text-2xl">{getRecommendationIcon(rec.type)}</span>
                   <div className="flex-1">
-                    <p className="text-gray-800 font-medium">{rec.message}</p>
+                    <p className="text-gray-800 dark:text-gray-200 font-medium">{rec.message}</p>
                     {rec.actionable && (
-                      <span className="inline-block mt-2 text-xs bg-white px-2 py-1 rounded border border-gray-300 text-gray-600">
+                      <span className="inline-block mt-2 text-xs bg-white dark:bg-gray-600 px-2 py-1 rounded border border-gray-300 dark:border-gray-500 text-gray-600 dark:text-gray-300">
                         Actionable
                       </span>
                     )}
@@ -219,13 +220,13 @@ export default function AnalyticsDashboard({ path, userId }: AnalyticsDashboardP
 
       {/* Performance Insights */}
       {insights.length > 0 && (
-        <div className="bg-white rounded-lg p-6 shadow-md border border-gray-200">
-          <h3 className="text-xl font-bold text-gray-900 mb-4">💡 Performance Insights</h3>
+        <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md border border-gray-200 dark:border-gray-700">
+          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">💡 Performance Insights</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {insights.map((insight, index) => (
               <div
                 key={index}
-                className={`p-4 rounded-lg border ${getCategoryColor(insight.category)}`}
+                className={`p-4 rounded-lg border ${getCategoryColor(insight.category)} dark:opacity-90`}
               >
                 <div className="flex items-start gap-3">
                   <span className="text-2xl">{getCategoryIcon(insight.category)}</span>
@@ -244,44 +245,44 @@ export default function AnalyticsDashboard({ path, userId }: AnalyticsDashboardP
       )}
 
       {/* Module Performance Breakdown */}
-      <div className="bg-white rounded-lg p-6 shadow-md border border-gray-200">
-        <h3 className="text-xl font-bold text-gray-900 mb-4">📚 Module Performance</h3>
+      <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md border border-gray-200 dark:border-gray-700">
+        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">📚 Module Performance</h3>
         <div className="space-y-4">
           {analytics.modulePerformances.map((mp, index) => (
-            <div key={index} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+            <div key={index} className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md dark:hover:shadow-lg transition-shadow bg-white dark:bg-gray-700">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex-1">
-                  <h4 className="font-semibold text-gray-900">{mp.moduleName}</h4>
+                  <h4 className="font-semibold text-gray-900 dark:text-white">{mp.moduleName}</h4>
                   <div className="flex items-center gap-3 mt-1">
-                    <span className="text-sm text-gray-600">
+                    <span className="text-sm text-gray-600 dark:text-gray-400">
                       {mp.questionsAttempted} questions attempted
                     </span>
                     {mp.completedAt && (
-                      <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">
+                      <span className="text-xs bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 px-2 py-1 rounded-full">
                         ✓ Completed
                       </span>
                     )}
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-2xl font-bold text-blue-600">{mp.accuracy}%</div>
+                  <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{mp.accuracy}%</div>
                   {getDifficultyBadge(mp.difficulty)}
                 </div>
               </div>
 
               {/* Progress Bar */}
-              <div className="w-full bg-gray-200 rounded-full h-3">
+              <div className="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-3">
                 <div
                   className={`h-3 rounded-full transition-all ${
-                    mp.accuracy >= 80 ? 'bg-green-500' :
-                    mp.accuracy >= 60 ? 'bg-yellow-500' :
-                    'bg-red-500'
+                    mp.accuracy >= 80 ? 'bg-green-500 dark:bg-green-500' :
+                    mp.accuracy >= 60 ? 'bg-yellow-500 dark:bg-yellow-500' :
+                    'bg-red-500 dark:bg-red-500'
                   }`}
                   style={{ width: `${mp.accuracy}%` }}
                 />
               </div>
 
-              <div className="mt-2 flex justify-between text-sm text-gray-600">
+              <div className="mt-2 flex justify-between text-sm text-gray-600 dark:text-gray-400">
                 <span>{mp.correctAnswers} correct</span>
                 <span>{mp.questionsAttempted - mp.correctAnswers} incorrect</span>
               </div>
@@ -291,22 +292,22 @@ export default function AnalyticsDashboard({ path, userId }: AnalyticsDashboardP
       </div>
 
       {/* Visual Performance Chart */}
-      <div className="bg-white rounded-lg p-6 shadow-md border border-gray-200">
-        <h3 className="text-xl font-bold text-gray-900 mb-4">📈 Performance Visualization</h3>
+      <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md border border-gray-200 dark:border-gray-700">
+        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">📈 Performance Visualization</h3>
         <div className="space-y-6">
           {/* Accuracy Distribution */}
           <div>
-            <h4 className="text-sm font-semibold text-gray-700 mb-3">Accuracy by Module</h4>
+            <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Accuracy by Module</h4>
             <div className="space-y-2">
               {analytics.modulePerformances.map((mp, index) => (
                 <div key={index} className="flex items-center gap-3">
-                  <div className="w-32 text-sm text-gray-600 truncate">{mp.moduleName}</div>
-                  <div className="flex-1 bg-gray-200 rounded-full h-6 relative overflow-hidden">
+                  <div className="w-32 text-sm text-gray-600 dark:text-gray-400 truncate">{mp.moduleName}</div>
+                  <div className="flex-1 bg-gray-200 dark:bg-gray-700 rounded-full h-6 relative overflow-hidden">
                     <div
                       className={`h-6 rounded-full transition-all flex items-center justify-end pr-2 ${
-                        mp.accuracy >= 80 ? 'bg-green-500' :
-                        mp.accuracy >= 60 ? 'bg-yellow-500' :
-                        'bg-red-500'
+                        mp.accuracy >= 80 ? 'bg-green-500 dark:bg-green-600' :
+                        mp.accuracy >= 60 ? 'bg-yellow-500 dark:bg-yellow-600' :
+                        'bg-red-500 dark:bg-red-600'
                       }`}
                       style={{ width: `${mp.accuracy}%` }}
                     >

@@ -11,7 +11,6 @@ To develop an intelligent learning assistant that helps students by generating *
 ---
 
 ## 🚀 Problem Statement
-
 Students often struggle with:
 - Overwhelming course materials.  
 - Unstructured learning and lack of personalized guidance.  
