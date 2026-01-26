@@ -1,6 +1,6 @@
 'use client';
 
-import { Book, Route, File, Target, BarChart, Scale, Upload, Rocket, React as ReactIcon, Brain, Shield, Palette } from 'lucide-react';
+import { Book, Route, File, Target, BarChart, Scale, Upload, Rocket, Atom as ReactIcon, Brain, Shield, Palette } from 'lucide-react';
 import Link from 'next/link';
 
 export default function AboutPage() {
