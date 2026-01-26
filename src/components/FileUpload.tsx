@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { File } from 'lucide-react';
 import { storage, appwriteConfig, ID } from '@/lib/appwrite';
 import { fileProcessor } from '@/lib/fileProcessor';
 import { aiService } from '@/lib/aiService';
@@ -58,6 +59,11 @@ export default function FileUpload({ onUploadComplete, onLearningPathGenerated }
 
       // Step 3: Generate learning path from content using AI
       setUploading(false);
+      
+      if (!content || content.trim().length < 50) {
+        throw new Error('File content is too short. Please provide a file with more content.');
+      }
+      
       const learningPath = await aiService.generateLearningPathFromContent(content, file.name);
       
       if (onLearningPathGenerated) {
@@ -67,7 +73,10 @@ export default function FileUpload({ onUploadComplete, onLearningPathGenerated }
       e.target.value = '';
     } catch (err) {
       console.error('File upload error:', err);
-      setError((err as Error).message || 'Failed to process file');
+      const errorMessage = err instanceof Error 
+        ? err.message 
+        : 'Failed to process file. Please ensure the file is readable and try again.';
+      setError(errorMessage);
     } finally {
       setUploading(false);
       setProcessing(false);
@@ -86,7 +95,7 @@ export default function FileUpload({ onUploadComplete, onLearningPathGenerated }
   return (
     <div className="bg-white dark:bg-gray-800 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 p-8">
       <div className="text-center">
-        <div className="text-4xl mb-4">📄</div>
+        <File className="w-12 h-12 mx-auto mb-4 text-blue-600 dark:text-blue-400" />
         <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
           Upload Study Materials
         </h3>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, Suspense } from 'react';
+import { BarChart, Book, Star } from 'lucide-react';
 import { LearningPath } from '@/types';
 import { dbService } from '@/lib/dbService';
 import { useAuth } from '@/contexts/AuthContext';
@@ -56,8 +57,11 @@ function ProgressPageContent() {
 
   if (authLoading || loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800 flex items-center justify-center">
-        <div className="text-xl text-gray-600 dark:text-gray-300">Loading...</div>
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <div className="spinner" />
+          <p className="text-xl text-gray-300 animate-pulse">Loading analytics...</p>
+        </div>
       </div>
     );
   }
@@ -67,7 +71,7 @@ function ProgressPageContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
+    <div className="min-h-screen bg-background pt-24">
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="space-y-6">
           {/* Header */}
@@ -86,7 +90,7 @@ function ProgressPageContent() {
 
           {learningPaths.length === 0 ? (
             <div className="text-center py-20 bg-white dark:bg-gray-800 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600">
-              <div className="text-6xl mb-4">📊</div>
+              <BarChart className="w-16 h-16 mx-auto mb-4 text-blue-600 dark:text-blue-400" />
               <h3 className="text-2xl font-semibold text-gray-700 dark:text-gray-200 mb-2">
                 No analytics yet
               </h3>
@@ -172,7 +176,7 @@ function ProgressPageContent() {
                   className="bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-lg p-6 border-2 border-blue-200 dark:border-blue-700 hover:border-blue-400 dark:hover:border-blue-500 transition-colors"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="text-4xl">📚</div>
+                    <Book className="w-10 h-10 text-blue-600 dark:text-blue-400" />
                     <div>
                       <h3 className="font-bold text-gray-900 dark:text-white mb-1">Continue Learning</h3>
                       <p className="text-sm text-gray-600 dark:text-gray-400">Go back to your learning paths</p>
@@ -185,7 +189,7 @@ function ProgressPageContent() {
                   className="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-lg p-6 border-2 border-purple-200 dark:border-purple-700 hover:border-purple-400 dark:hover:border-purple-500 transition-colors"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="text-4xl">✨</div>
+                    <Star className="w-10 h-10 text-purple-600 dark:text-purple-400" />
                     <div>
                       <h3 className="font-bold text-gray-900 dark:text-white mb-1">Create New Path</h3>
                       <p className="text-sm text-gray-600 dark:text-gray-400">Start a new learning journey</p>

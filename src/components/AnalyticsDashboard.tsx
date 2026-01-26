@@ -2,6 +2,19 @@
 
 import { useState, useEffect } from 'react';
 import { 
+  Target, 
+  AlertCircle, 
+  TrendingUp, 
+  BarChart, 
+  Star, 
+  Scale, 
+  Rocket, 
+  Lightbulb,
+  CheckCircle2,
+  FileText,
+  Book
+} from 'lucide-react';
+import { 
   LearningPath, 
   LearningAnalytics, 
   PerformanceInsight,
@@ -62,21 +75,21 @@ export default function AnalyticsDashboard({ path, userId }: AnalyticsDashboardP
 
   const getCategoryIcon = (category: string) => {
     switch (category) {
-      case 'strength': return '💪';
-      case 'weakness': return '⚠️';
-      case 'improvement': return '📈';
-      case 'consistency': return '🎯';
-      default: return '📊';
+      case 'strength': return <CheckCircle2 className="w-6 h-6 text-green-600" />;
+      case 'weakness': return <AlertCircle className="w-6 h-6 text-red-600" />;
+      case 'improvement': return <TrendingUp className="w-6 h-6 text-blue-600" />;
+      case 'consistency': return <Target className="w-6 h-6 text-purple-600" />;
+      default: return <BarChart className="w-6 h-6 text-gray-600" />;
     }
   };
 
   const getRecommendationIcon = (type: string) => {
     switch (type) {
-      case 'motivational': return '🌟';
-      case 'focus_area': return '🎯';
-      case 'difficulty_adjustment': return '⚖️';
-      case 'next_steps': return '🚀';
-      default: return '💡';
+      case 'motivational': return <Star className="w-6 h-6 text-yellow-500" />;
+      case 'focus_area': return <Target className="w-6 h-6 text-orange-500" />;
+      case 'difficulty_adjustment': return <Scale className="w-6 h-6 text-blue-500" />;
+      case 'next_steps': return <Rocket className="w-6 h-6 text-purple-500" />;
+      default: return <Lightbulb className="w-6 h-6 text-amber-500" />;
     }
   };
 
@@ -125,7 +138,10 @@ export default function AnalyticsDashboard({ path, userId }: AnalyticsDashboardP
     <div className="space-y-6">
       {/* Header */}
       <div className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg p-6 text-white shadow-lg">
-        <h2 className="text-3xl font-bold mb-2">📊 Learning Analytics</h2>
+        <h2 className="text-3xl font-bold mb-2 flex items-center gap-2">
+          <BarChart className="w-8 h-8" />
+          Learning Analytics
+        </h2>
         <p className="text-blue-100">Track your progress and get personalized insights</p>
       </div>
 
@@ -134,7 +150,7 @@ export default function AnalyticsDashboard({ path, userId }: AnalyticsDashboardP
         <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md border border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Overall Accuracy</span>
-            <span className="text-3xl">🎯</span>
+            <Target className="w-8 h-8 text-blue-600 dark:text-blue-400" />
           </div>
           <div className="text-3xl font-bold text-blue-600 dark:text-blue-400">{analytics.overallAccuracy}%</div>
           <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mt-3">
@@ -148,7 +164,7 @@ export default function AnalyticsDashboard({ path, userId }: AnalyticsDashboardP
         <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md border border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Questions Attempted</span>
-            <span className="text-3xl">📝</span>
+            <FileText className="w-8 h-8 text-green-600 dark:text-green-400" />
           </div>
           <div className="text-3xl font-bold text-green-600 dark:text-green-400">{analytics.totalQuestionsAttempted}</div>
           <div className="text-sm text-gray-500 dark:text-gray-400 mt-2">
@@ -159,7 +175,7 @@ export default function AnalyticsDashboard({ path, userId }: AnalyticsDashboardP
         <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md border border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Recommended Level</span>
-            <span className="text-3xl">⚖️</span>
+            <Scale className="w-8 h-8 text-purple-600 dark:text-purple-400" />
           </div>
           <div className="mt-2">
             {getDifficultyBadge(analytics.recommendedDifficulty)}
@@ -172,7 +188,7 @@ export default function AnalyticsDashboard({ path, userId }: AnalyticsDashboardP
         <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md border border-gray-200 dark:border-gray-700">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Strong Areas</span>
-            <span className="text-3xl">⭐</span>
+            <Star className="w-8 h-8 text-purple-600 dark:text-purple-400" />
           </div>
           <div className="text-3xl font-bold text-purple-600 dark:text-purple-400">{analytics.strongAreas.length}</div>
           <div className="text-sm text-gray-500 dark:text-gray-400 mt-2">
@@ -202,7 +218,7 @@ export default function AnalyticsDashboard({ path, userId }: AnalyticsDashboardP
                 className={`p-4 rounded-lg border-l-4 dark:bg-gray-700/50 ${getRecommendationColor(rec.priority)}`}
               >
                 <div className="flex items-start gap-3">
-                  <span className="text-2xl">{getRecommendationIcon(rec.type)}</span>
+                  <div>{getRecommendationIcon(rec.type)}</div>
                   <div className="flex-1">
                     <p className="text-gray-800 dark:text-gray-200 font-medium">{rec.message}</p>
                     {rec.actionable && (
@@ -221,7 +237,10 @@ export default function AnalyticsDashboard({ path, userId }: AnalyticsDashboardP
       {/* Performance Insights */}
       {insights.length > 0 && (
         <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md border border-gray-200 dark:border-gray-700">
-          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">💡 Performance Insights</h3>
+          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+            <Lightbulb className="w-6 h-6" />
+            Performance Insights
+          </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {insights.map((insight, index) => (
               <div
@@ -229,7 +248,7 @@ export default function AnalyticsDashboard({ path, userId }: AnalyticsDashboardP
                 className={`p-4 rounded-lg border ${getCategoryColor(insight.category)} dark:opacity-90`}
               >
                 <div className="flex items-start gap-3">
-                  <span className="text-2xl">{getCategoryIcon(insight.category)}</span>
+                  <div>{getCategoryIcon(insight.category)}</div>
                   <div className="flex-1">
                     <h4 className="font-bold mb-1">{insight.title}</h4>
                     <p className="text-sm">{insight.description}</p>
@@ -246,7 +265,10 @@ export default function AnalyticsDashboard({ path, userId }: AnalyticsDashboardP
 
       {/* Module Performance Breakdown */}
       <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md border border-gray-200 dark:border-gray-700">
-        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">📚 Module Performance</h3>
+          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+            <Book className="w-6 h-6" />
+            Module Performance
+          </h3>
         <div className="space-y-4">
           {analytics.modulePerformances.map((mp, index) => (
             <div key={index} className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md dark:hover:shadow-lg transition-shadow bg-white dark:bg-gray-700">
@@ -293,7 +315,10 @@ export default function AnalyticsDashboard({ path, userId }: AnalyticsDashboardP
 
       {/* Visual Performance Chart */}
       <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md border border-gray-200 dark:border-gray-700">
-        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">📈 Performance Visualization</h3>
+          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+            <TrendingUp className="w-6 h-6" />
+            Performance Visualization
+          </h3>
         <div className="space-y-6">
           {/* Accuracy Distribution */}
           <div>

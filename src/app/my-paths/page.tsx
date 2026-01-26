@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { Book, BarChart } from 'lucide-react';
 import { LearningPath, LearningPathModule } from '@/types';
 import { aiService } from '@/lib/aiService';
 import { dbService } from '@/lib/dbService';
@@ -76,18 +77,34 @@ export default function MyPathsPage() {
       try {
         const enrichedModule = await aiService.enrichModule(module);
         
-        const moduleIndex = currentPath.modules.findIndex(m => m.id === module.id);
-        if (moduleIndex !== -1) {
-          currentPath.modules[moduleIndex] = enrichedModule;
+        // Use functional update to avoid race conditions
+        setCurrentPath(prevPath => {
+          if (!prevPath) return prevPath;
           
-          const pathWithDoc = currentPath as LearningPath & { documentId?: string };
-          if (pathWithDoc.documentId) {
-            await dbService.updateLearningPath(pathWithDoc.documentId, currentPath);
+          const moduleIndex = prevPath.modules.findIndex(m => m.id === module.id);
+          if (moduleIndex !== -1) {
+            const updatedModules = [...prevPath.modules];
+            updatedModules[moduleIndex] = enrichedModule;
+            
+            const updatedPath = {
+              ...prevPath,
+              modules: updatedModules
+            };
+            
+            // Save to database
+            const pathWithDoc = updatedPath as LearningPath & { documentId?: string };
+            if (pathWithDoc.documentId) {
+              dbService.updateLearningPath(pathWithDoc.documentId, updatedPath)
+                .catch(error => {
+                  console.error('Error updating learning path:', error);
+                });
+            }
+            
+            setSelectedModule(enrichedModule);
+            return updatedPath;
           }
-          
-          setCurrentPath({ ...currentPath });
-          setSelectedModule(enrichedModule);
-        }
+          return prevPath;
+        });
       } catch (error) {
         console.error('Error enriching module:', error);
         alert('Failed to generate module content. Please try again.');
@@ -105,51 +122,95 @@ export default function MyPathsPage() {
   const handleToggleModuleComplete = async (moduleId: string) => {
     if (!currentPath || !user) return;
 
-    const targetModule = currentPath.modules.find(m => m.id === moduleId);
-    if (targetModule) {
-      targetModule.completed = !targetModule.completed;
+    // Use functional update to avoid race conditions
+    setCurrentPath(prevPath => {
+      if (!prevPath) return prevPath;
       
-      const completedCount = currentPath.modules.filter(m => m.completed).length;
-      currentPath.progress = Math.round((completedCount / currentPath.modules.length) * 100);
+      const targetModule = prevPath.modules.find(m => m.id === moduleId);
+      if (!targetModule) return prevPath;
 
-      const pathWithDoc = currentPath as LearningPath & { documentId?: string };
+      const updatedModules = prevPath.modules.map(m => 
+        m.id === moduleId ? { ...m, completed: !m.completed } : m
+      );
+      
+      const completedCount = updatedModules.filter(m => m.completed).length;
+      const progress = prevPath.modules.length > 0 
+        ? Math.round((completedCount / prevPath.modules.length) * 100)
+        : 0;
+
+      const updatedPath = {
+        ...prevPath,
+        modules: updatedModules,
+        progress
+      };
+
+      // Save to database asynchronously
+      const pathWithDoc = updatedPath as LearningPath & { documentId?: string };
       if (pathWithDoc.documentId) {
-        try {
-          await dbService.updateLearningPath(pathWithDoc.documentId, currentPath);
-          await loadLearningPaths();
-          setCurrentPath({ ...currentPath });
-        } catch (error) {
-          console.error('Error updating module:', error);
-        }
+        dbService.updateLearningPath(pathWithDoc.documentId, updatedPath)
+          .then(() => {
+            loadLearningPaths().catch(error => {
+              console.error('Error reloading paths:', error);
+            });
+          })
+          .catch(error => {
+            console.error('Error updating module:', error);
+          });
       }
-    }
+
+      return updatedPath;
+    });
   };
 
   const handleAnswerQuestion = async (moduleId: string, questionId: string, answer: number) => {
     if (!currentPath || !user) return;
 
-    const targetModule = currentPath.modules.find(m => m.id === moduleId);
-    if (!targetModule || !targetModule.questions) return;
+    // Use functional update to avoid race conditions
+    setCurrentPath(prevPath => {
+      if (!prevPath) return prevPath;
 
-    const question = targetModule.questions.find(q => q.id === questionId);
-    if (question) {
-      question.answered = answer;
-      question.isCorrect = answer === question.correctAnswer;
+      const targetModule = prevPath.modules.find(m => m.id === moduleId);
+      if (!targetModule || !targetModule.questions) return prevPath;
 
-      const pathWithDoc = currentPath as LearningPath & { documentId?: string };
-      if (pathWithDoc.documentId) {
-        try {
-          await dbService.updateLearningPath(pathWithDoc.documentId, currentPath);
-          setCurrentPath({ ...currentPath });
-          const updatedModule = currentPath.modules.find(m => m.id === moduleId);
-          if (updatedModule) {
-            setSelectedModule(updatedModule);
-          }
-        } catch (error) {
-          console.error('Error updating question:', error);
-        }
+      const question = targetModule.questions.find(q => q.id === questionId);
+      if (!question) return prevPath;
+
+      // Update question
+      const updatedQuestions = targetModule.questions.map(q =>
+        q.id === questionId
+          ? { ...q, answered: answer, isCorrect: answer === q.correctAnswer }
+          : q
+      );
+
+      // Update module
+      const updatedModules = prevPath.modules.map(m =>
+        m.id === moduleId
+          ? { ...m, questions: updatedQuestions }
+          : m
+      );
+
+      const updatedPath = {
+        ...prevPath,
+        modules: updatedModules
+      };
+
+      // Update selected module if it's the one being answered
+      const updatedModule = updatedModules.find(m => m.id === moduleId);
+      if (updatedModule) {
+        setSelectedModule(updatedModule);
       }
-    }
+
+      // Save to database asynchronously
+      const pathWithDoc = updatedPath as LearningPath & { documentId?: string };
+      if (pathWithDoc.documentId) {
+        dbService.updateLearningPath(pathWithDoc.documentId, updatedPath)
+          .catch(error => {
+            console.error('Error updating question:', error);
+          });
+      }
+
+      return updatedPath;
+    });
   };
 
   const handleBackToModules = () => {
@@ -170,8 +231,11 @@ export default function MyPathsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800 flex items-center justify-center">
-        <div className="text-xl text-gray-600 dark:text-gray-300">Loading...</div>
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <div className="spinner" />
+          <p className="text-xl text-gray-300 animate-pulse">Loading your paths...</p>
+        </div>
       </div>
     );
   }
@@ -181,7 +245,7 @@ export default function MyPathsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
+    <div className="min-h-screen bg-background pt-24">
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {currentView === 'list' ? (
           <div className="space-y-8">
@@ -211,7 +275,7 @@ export default function MyPathsPage() {
               </div>
             ) : (
               <div className="text-center py-20 bg-white dark:bg-gray-800 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600">
-                <div className="text-6xl mb-4">📚</div>
+                <Book className="w-16 h-16 mx-auto mb-4 text-blue-600 dark:text-blue-400" />
                 <h3 className="text-2xl font-semibold text-gray-700 dark:text-gray-200 mb-2">
                   No learning paths yet
                 </h3>
@@ -240,7 +304,8 @@ export default function MyPathsPage() {
                 onClick={handleViewAnalytics}
                 className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:from-purple-700 hover:to-pink-700 transition-all font-medium shadow-md hover:shadow-lg flex items-center gap-2"
               >
-                📊 View Analytics
+                <BarChart className="w-5 h-5 inline mr-2" />
+                View Analytics
               </button>
             </div>
 

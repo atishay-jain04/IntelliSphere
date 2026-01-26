@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Book, BarChart, User, Star, Folder, Target, Hand } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -47,13 +48,17 @@ export default function DashboardPage() {
   };
 
   const handleFileUpload = (fileId: string, fileName: string) => {
-    console.log('File uploaded:', fileId, fileName);
+    // File upload handled by FileUpload component
+    // This callback can be used for additional processing if needed
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800 flex items-center justify-center">
-        <div className="text-xl text-gray-600 dark:text-gray-300">Loading...</div>
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <div className="spinner" />
+          <p className="text-xl text-gray-300 animate-pulse">Loading your dashboard...</p>
+        </div>
       </div>
     );
   }
@@ -61,10 +66,10 @@ export default function DashboardPage() {
   // Dashboard for non-authenticated users
   if (!user) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
+      <div className="min-h-screen bg-background page-transition pt-24">
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div className="text-center py-20">
-            <div className="text-6xl mb-6">🎓</div>
+            <Book className="w-16 h-16 mx-auto mb-6 text-blue-600 dark:text-blue-400" />
             <h2 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
               Welcome to IntelliSphere Dashboard
             </h2>
@@ -90,21 +95,21 @@ export default function DashboardPage() {
             {/* Feature Preview */}
             <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
               <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md border border-gray-200 dark:border-gray-700">
-                <div className="text-3xl mb-3">📚</div>
+                <Book className="w-8 h-8 mb-3 text-blue-600 dark:text-blue-400" />
                 <h3 className="font-bold text-gray-900 dark:text-white mb-2">Learning Paths</h3>
                 <p className="text-sm text-gray-600 dark:text-gray-400">
                   Create and manage AI-generated learning paths
                 </p>
               </div>
               <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md border border-gray-200 dark:border-gray-700">
-                <div className="text-3xl mb-3">📊</div>
+                <BarChart className="w-8 h-8 mb-3 text-green-600 dark:text-green-400" />
                 <h3 className="font-bold text-gray-900 dark:text-white mb-2">Track Progress</h3>
                 <p className="text-sm text-gray-600 dark:text-gray-400">
                   Monitor your learning with detailed analytics
                 </p>
               </div>
               <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md border border-gray-200 dark:border-gray-700">
-                <div className="text-3xl mb-3">🎯</div>
+                <Target className="w-8 h-8 mb-3 text-purple-600 dark:text-purple-400" />
                 <h3 className="font-bold text-gray-900 dark:text-white mb-2">Adaptive Tests</h3>
                 <p className="text-sm text-gray-600 dark:text-gray-400">
                   Practice with difficulty-adjusted questions
@@ -119,75 +124,89 @@ export default function DashboardPage() {
 
   // Dashboard for authenticated users
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
+    <div className="min-h-screen bg-background page-transition pt-24">
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="space-y-8">
           {/* Welcome Header */}
-          <div className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl p-8 text-white shadow-lg">
-            <h1 className="text-3xl font-bold mb-2">
-              Welcome back, {user.name}! 👋
-            </h1>
-            <p className="text-blue-100">
-              Ready to continue your learning journey? Create a new path or manage existing ones.
-            </p>
+          <div className="relative overflow-hidden animated-gradient rounded-2xl p-8 text-white shadow-2xl border border-white/10 animate-fade-in">
+            <div className="absolute inset-0 bg-grid-white opacity-5" />
+            <div className="relative z-10">
+              <h1 className="text-4xl font-bold mb-2 flex items-center gap-3">
+                Welcome back, <span className="gradient-text-secondary">{user.name}</span>!
+                <Hand className="w-6 h-6 animate-float" />
+              </h1>
+              <p className="text-gray-300 text-lg">
+                Ready to continue your learning journey? Create a new path or manage existing ones.
+              </p>
+            </div>
           </div>
 
           {/* Quick Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Link href="/my-paths" className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600 dark:text-gray-400">My Learning Paths</span>
-                <span className="text-2xl">📚</span>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-slide-in-up">
+            <Link href="/my-paths" className="group glass-strong rounded-2xl p-6 shadow-xl hover:shadow-2xl transition-all border border-white/5 hover:border-blue-500/30 card-hover">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-sm font-semibold text-gray-400">My Learning Paths</span>
+                <Book className="w-8 h-8 text-blue-400 group-hover:scale-110 transition-transform" />
               </div>
-              <div className="text-3xl font-bold text-blue-600">View All →</div>
+              <div className="text-3xl font-bold gradient-text group-hover:scale-105 transition-transform">View All →</div>
             </Link>
 
-            <Link href="/progress" className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Progress & Analytics</span>
-                <span className="text-2xl">📊</span>
+            <Link href="/progress" className="group glass-strong rounded-2xl p-6 shadow-xl hover:shadow-2xl transition-all border border-white/5 hover:border-green-500/30 card-hover">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-sm font-semibold text-gray-400">Progress & Analytics</span>
+                <BarChart className="w-8 h-8 text-green-400 group-hover:scale-110 transition-transform" />
               </div>
-              <div className="text-3xl font-bold text-green-600">View Stats →</div>
+              <div className="text-3xl font-bold text-green-400 group-hover:scale-105 transition-transform">View Stats →</div>
             </Link>
 
-            <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-md border border-gray-200 dark:border-gray-700">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Account</span>
-                <span className="text-2xl">👤</span>
+            <div className="glass-strong rounded-2xl p-6 shadow-xl border border-white/5 hover:border-purple-500/30 transition-all">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-sm font-semibold text-gray-400">Account</span>
+                <User className="w-8 h-8 text-purple-400" />
               </div>
-              <div className="text-lg font-medium text-gray-700 dark:text-gray-300">{user.email}</div>
+              <div className="text-lg font-medium text-gray-300 truncate">{user.email}</div>
             </div>
           </div>
 
           {/* Create New Path Section */}
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-8 shadow-lg border border-gray-200 dark:border-gray-700">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
-              Create New Learning Path
-            </h2>
-            <p className="text-gray-600 dark:text-gray-400 mb-6">
+          <div className="glass-strong rounded-2xl p-8 shadow-xl border border-white/5 animate-scale-in">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-lg">
+                <Star className="w-6 h-6 text-white" />
+              </div>
+              <h2 className="text-2xl font-bold text-white">
+                Create New Learning Path
+              </h2>
+            </div>
+            <p className="text-gray-400 mb-6">
               Enter any topic and get a personalized learning path with summaries and practice questions
             </p>
 
             <TopicInput onGeneratePath={handleGeneratePath} />
-            
+
             {generating && (
-              <div className="mt-6 text-center py-8 bg-blue-50 rounded-lg border border-blue-200">
-                <div className="animate-spin h-8 w-8 border-4 border-blue-600 border-t-transparent rounded-full mx-auto mb-4"></div>
-                <p className="text-blue-800 font-medium">Generating your personalized learning path with AI...</p>
-                <p className="text-blue-600 text-sm mt-2">This may take a few seconds</p>
+              <div className="mt-6 text-center py-8 glass rounded-2xl border border-blue-500/30 animate-pulse-glow">
+                <div className="spinner mx-auto mb-4"></div>
+                <p className="text-blue-300 font-semibold text-lg">Generating your personalized learning path with AI...</p>
+                <p className="text-blue-400 text-sm mt-2">This may take a few seconds</p>
               </div>
             )}
           </div>
 
           {/* Upload Materials Section */}
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-8 shadow-lg border border-gray-200 dark:border-gray-700">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
-              Or Upload Study Materials
-            </h2>
-            <p className="text-gray-600 dark:text-gray-400 mb-6">
+          <div className="glass-strong rounded-2xl p-8 shadow-xl border border-white/5">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center shadow-lg">
+                <Folder className="w-6 h-6 text-white" />
+              </div>
+              <h2 className="text-2xl font-bold text-white">
+                Or Upload Study Materials
+              </h2>
+            </div>
+            <p className="text-gray-400 mb-6">
               Upload your documents and let AI create a structured learning path for you
             </p>
-            <FileUpload 
+            <FileUpload
               onUploadComplete={handleFileUpload}
               onLearningPathGenerated={handleLearningPathGenerated}
             />
@@ -195,28 +214,30 @@ export default function DashboardPage() {
 
           {/* Quick Actions */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Link 
+            <Link
               href="/my-paths"
-              className="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-lg p-6 border-2 border-purple-200 dark:border-purple-700 hover:border-purple-400 dark:hover:border-purple-500 transition-colors"
+              className="group relative overflow-hidden glass-strong rounded-2xl p-8 border border-purple-500/20 hover:border-purple-500/40 transition-all card-hover"
             >
-              <div className="flex items-center gap-4">
-                <div className="text-4xl">📚</div>
+              <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-pink-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="relative flex items-center gap-4">
+                <Book className="w-12 h-12 text-purple-400 group-hover:scale-110 transition-transform" />
                 <div>
-                  <h3 className="font-bold text-gray-900 dark:text-white mb-1">Browse My Paths</h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">View and continue your learning paths</p>
+                  <h3 className="font-bold text-white mb-1 text-xl group-hover:text-purple-300 transition-colors">Browse My Paths</h3>
+                  <p className="text-sm text-gray-400 group-hover:text-gray-300">View and continue your learning paths</p>
                 </div>
               </div>
             </Link>
 
-            <Link 
+            <Link
               href="/progress"
-              className="bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-lg p-6 border-2 border-blue-200 dark:border-blue-700 hover:border-blue-400 dark:hover:border-blue-500 transition-colors"
+              className="group relative overflow-hidden glass-strong rounded-2xl p-8 border border-blue-500/20 hover:border-blue-500/40 transition-all card-hover"
             >
-              <div className="flex items-center gap-4">
-                <div className="text-4xl">📊</div>
+              <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-cyan-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="relative flex items-center gap-4">
+                <BarChart className="w-12 h-12 text-blue-400 group-hover:scale-110 transition-transform" />
                 <div>
-                  <h3 className="font-bold text-gray-900 dark:text-white mb-1">View Analytics</h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Track your learning progress and performance</p>
+                  <h3 className="font-bold text-white mb-1 text-xl group-hover:text-blue-300 transition-colors">View Analytics</h3>
+                  <p className="text-sm text-gray-400 group-hover:text-gray-300">Track your learning progress and performance</p>
                 </div>
               </div>
             </Link>

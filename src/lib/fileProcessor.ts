@@ -8,18 +8,35 @@ export const fileProcessor = {
    */
   async extractTextFromFile(fileId: string): Promise<string> {
     try {
+      if (!fileId || !appwriteConfig.bucketId) {
+        throw new Error('Missing file ID or bucket configuration');
+      }
+
       // Get file download URL (returns a URL object)
       const fileUrl = storage.getFileDownload(appwriteConfig.bucketId, fileId);
       
       // Fetch file content - fileUrl is already a URL string
       const response = await fetch(fileUrl);
+      
+      if (!response.ok) {
+        throw new Error(`Failed to fetch file: ${response.statusText}`);
+      }
+      
       const blob = await response.blob();
       
       // Convert to text
       const text = await blob.text();
+      
+      if (!text || text.trim().length === 0) {
+        throw new Error('File appears to be empty or unreadable');
+      }
+      
       return text;
     } catch (error) {
       console.error('Error extracting text from file:', error);
+      if (error instanceof Error) {
+        throw error;
+      }
       throw new Error('Failed to extract text from file');
     }
   },
@@ -57,12 +74,29 @@ export const fileProcessor = {
   validateFile(file: File): { valid: boolean; error?: string } {
     const maxSize = 10 * 1024 * 1024; // 10MB
     
+    if (!file) {
+      return { valid: false, error: 'No file provided' };
+    }
+    
+    if (file.size === 0) {
+      return { valid: false, error: 'File is empty' };
+    }
+    
     if (file.size > maxSize) {
       return { valid: false, error: 'File size must be less than 10MB' };
     }
     
-    // For now, we'll be lenient with file types since we're doing basic text extraction
-    // In production, you'd want stricter validation
+    // Validate file type
+    const allowedTypes = ['text/plain', 'application/pdf', 'text/markdown'];
+    const allowedExtensions = ['.txt', '.pdf', '.md'];
+    const fileName = file.name.toLowerCase();
+    
+    const hasValidExtension = allowedExtensions.some(ext => fileName.endsWith(ext));
+    const hasValidType = allowedTypes.includes(file.type) || !file.type;
+    
+    if (!hasValidExtension && !hasValidType) {
+      return { valid: false, error: 'File type not supported. Please upload a PDF or text file.' };
+    }
     
     return { valid: true };
   },

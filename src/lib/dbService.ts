@@ -4,6 +4,14 @@ import { LearningPath, UserProgress } from '@/types';
 export const dbService = {
   async createLearningPath(userId: string, path: LearningPath): Promise<LearningPath> {
     try {
+      if (!userId || !appwriteConfig.databaseId || !appwriteConfig.learningPathsCollectionId) {
+        throw new Error('Missing required configuration for creating learning path');
+      }
+
+      if (!path || !path.id || !path.topic) {
+        throw new Error('Invalid learning path data');
+      }
+
       const response = await databases.createDocument(
         appwriteConfig.databaseId,
         appwriteConfig.learningPathsCollectionId,
@@ -11,22 +19,30 @@ export const dbService = {
         {
           userId,
           pathId: path.id,
-          topic: path.topic,
-          description: path.description,
-          modules: JSON.stringify(path.modules),
-          progress: path.progress,
-          createdAt: path.createdAt
+          topic: String(path.topic).slice(0, 200),
+          description: String(path.description || '').slice(0, 1000),
+          modules: JSON.stringify(path.modules || []),
+          progress: typeof path.progress === 'number' ? Math.max(0, Math.min(100, path.progress)) : 0,
+          createdAt: path.createdAt || new Date().toISOString()
         }
       );
       return this.mapDocumentToLearningPath(response);
     } catch (error) {
       console.error('Error creating learning path:', error);
-      throw error;
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error('Failed to create learning path');
     }
   },
 
   async getLearningPaths(userId: string): Promise<LearningPath[]> {
     try {
+      if (!userId || !appwriteConfig.databaseId || !appwriteConfig.learningPathsCollectionId) {
+        console.warn('Missing required configuration for getting learning paths');
+        return [];
+      }
+
       const response = await databases.listDocuments(
         appwriteConfig.databaseId,
         appwriteConfig.learningPathsCollectionId,
@@ -130,15 +146,24 @@ export const dbService = {
     }
   },
 
-  mapDocumentToLearningPath(doc: Record<string, unknown>): LearningPath {
-    return {
-      id: doc.pathId as string,
-      topic: doc.topic as string,
-      description: doc.description as string,
-      modules: JSON.parse(doc.modules as string),
-      progress: doc.progress as number,
-      createdAt: doc.createdAt as string,
-      documentId: doc.$id as string
-    } as LearningPath & { documentId: string };
+  mapDocumentToLearningPath(doc: Record<string, unknown>): LearningPath & { documentId: string } {
+    try {
+      const modules = typeof doc.modules === 'string' 
+        ? JSON.parse(doc.modules) 
+        : doc.modules;
+      
+      return {
+        id: String(doc.pathId || doc.id || ''),
+        topic: String(doc.topic || ''),
+        description: String(doc.description || ''),
+        modules: Array.isArray(modules) ? modules : [],
+        progress: typeof doc.progress === 'number' ? doc.progress : 0,
+        createdAt: String(doc.createdAt || new Date().toISOString()),
+        documentId: String(doc.$id || '')
+      };
+    } catch (error) {
+      console.error('Error mapping document to learning path:', error);
+      throw new Error('Failed to parse learning path data');
+    }
   }
 };

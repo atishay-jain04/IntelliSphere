@@ -1,14 +1,15 @@
 'use client';
 
+import { Book, Route, File, Target, BarChart, Scale, Upload, Rocket, React as ReactIcon, Brain, Shield, Palette } from 'lucide-react';
 import Link from 'next/link';
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
+    <div className="min-h-screen bg-background pt-24">
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         {/* Hero Section */}
         <div className="text-center mb-16">
-          <div className="text-6xl mb-6">🎓</div>
+          <Book className="w-16 h-16 mx-auto mb-6 text-blue-600 dark:text-blue-400" />
           <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">
             About <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">IntelliSphere</span>
           </h1>
@@ -32,7 +33,7 @@ export default function AboutPage() {
           <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-8 text-center">What We Offer</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-md border border-gray-200 dark:border-gray-700">
-              <div className="text-4xl mb-4">🗺️</div>
+              <Route className="w-10 h-10 mb-4 text-blue-600 dark:text-blue-400" />
               <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">AI Learning Paths</h3>
               <p className="text-gray-600 dark:text-gray-400">
                 Generate personalized, structured learning roadmaps for any topic with AI-powered module breakdown.
@@ -40,7 +41,7 @@ export default function AboutPage() {
             </div>
 
             <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-md border border-gray-200 dark:border-gray-700">
-              <div className="text-4xl mb-4">📝</div>
+              <File className="w-10 h-10 mb-4 text-purple-600 dark:text-purple-400" />
               <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">Smart Summaries</h3>
               <p className="text-gray-600 dark:text-gray-400">
                 Get concise, comprehensive summaries for each learning module powered by Gemini AI.
@@ -48,7 +49,7 @@ export default function AboutPage() {
             </div>
 
             <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-md border border-gray-200 dark:border-gray-700">
-              <div className="text-4xl mb-4">🎯</div>
+              <Target className="w-10 h-10 mb-4 text-orange-600 dark:text-orange-400" />
               <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">Practice Questions</h3>
               <p className="text-gray-600 dark:text-gray-400">
                 Test your knowledge with AI-generated practice questions and receive instant feedback.
@@ -56,7 +57,7 @@ export default function AboutPage() {
             </div>
 
             <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-md border border-gray-200 dark:border-gray-700">
-              <div className="text-4xl mb-4">📊</div>
+              <BarChart className="w-10 h-10 mb-4 text-green-600 dark:text-green-400" />
               <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">Analytics Dashboard</h3>
               <p className="text-gray-600 dark:text-gray-400">
                 Track your progress with detailed analytics, performance insights, and visual graphs.
@@ -64,7 +65,7 @@ export default function AboutPage() {
             </div>
 
             <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-md border border-gray-200 dark:border-gray-700">
-              <div className="text-4xl mb-4">⚖️</div>
+              <Scale className="w-10 h-10 mb-4 text-yellow-600 dark:text-yellow-400" />
               <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">Adaptive Learning</h3>
               <p className="text-gray-600 dark:text-gray-400">
                 Difficulty automatically adjusts based on your performance for optimal learning outcomes.
@@ -72,7 +73,7 @@ export default function AboutPage() {
             </div>
 
             <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-md border border-gray-200 dark:border-gray-700">
-              <div className="text-4xl mb-4">📤</div>
+              <Upload className="w-10 h-10 mb-4 text-indigo-600 dark:text-indigo-400" />
               <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3">Material Upload</h3>
               <p className="text-gray-600 dark:text-gray-400">
                 Upload your study materials and let AI create structured learning paths automatically.
@@ -86,22 +87,22 @@ export default function AboutPage() {
           <h2 className="text-3xl font-bold mb-6 text-center">Built With Modern Technology</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
             <div>
-              <div className="text-3xl mb-2">⚛️</div>
+              <ReactIcon className="w-8 h-8 mx-auto mb-2 text-white" />
               <div className="font-semibold">Next.js</div>
               <div className="text-sm text-blue-100">React Framework</div>
             </div>
             <div>
-              <div className="text-3xl mb-2">🤖</div>
+              <Brain className="w-8 h-8 mx-auto mb-2 text-white" />
               <div className="font-semibold">Gemini AI</div>
               <div className="text-sm text-blue-100">Google AI</div>
             </div>
             <div>
-              <div className="text-3xl mb-2">🔐</div>
+              <Shield className="w-8 h-8 mx-auto mb-2 text-white" />
               <div className="font-semibold">Appwrite</div>
               <div className="text-sm text-blue-100">Backend Services</div>
             </div>
             <div>
-              <div className="text-3xl mb-2">🎨</div>
+              <Palette className="w-8 h-8 mx-auto mb-2 text-white" />
               <div className="font-semibold">Tailwind CSS</div>
               <div className="text-sm text-blue-100">Styling</div>
             </div>
@@ -141,7 +142,7 @@ export default function AboutPage() {
               </div>
             </div>
             <div className="flex items-start gap-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-              <div className="text-2xl">🚀</div>
+              <Rocket className="w-8 h-8 text-blue-600 dark:text-blue-400" />
               <div>
                 <h3 className="font-bold text-gray-900 dark:text-white">Phase 5: Deployment & Optimization</h3>
                 <p className="text-gray-600 dark:text-gray-400 text-sm">Final polish and production deployment (In Progress)</p>

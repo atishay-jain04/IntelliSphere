@@ -1,16 +1,37 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { LearningPath, LearningPathModule, Question } from '@/types';
 
-const genAI = new GoogleGenerativeAI(process.env.NEXT_PUBLIC_GEMINI_API_KEY || '');
+// Initialize Gemini AI with error handling
+let genAI: GoogleGenerativeAI | null = null;
+let model: ReturnType<GoogleGenerativeAI['getGenerativeModel']> | null = null;
 
-const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+try {
+  const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+  if (apiKey) {
+    genAI = new GoogleGenerativeAI(apiKey);
+    model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+  }
+} catch (error) {
+  console.error('Error initializing Gemini AI:', error);
+}
 
 export const aiService = {
   /**
    * Generate a complete learning path with modules for a given topic
    */
   async generateLearningPath(topic: string): Promise<LearningPath> {
-    const prompt = `Create a comprehensive learning path for the topic: "${topic}"
+    // Sanitize and validate input
+    const sanitizedTopic = topic.trim().slice(0, 200); // Limit length
+    if (!sanitizedTopic || sanitizedTopic.length < 3) {
+      throw new Error('Topic must be at least 3 characters long');
+    }
+
+    // Check API key
+    if (!process.env.NEXT_PUBLIC_GEMINI_API_KEY) {
+      throw new Error('Gemini API key is not configured. Please set NEXT_PUBLIC_GEMINI_API_KEY environment variable.');
+    }
+
+    const prompt = `Create a comprehensive learning path for the topic: "${sanitizedTopic}"
 
 Generate a JSON response with the following structure:
 {
@@ -33,6 +54,10 @@ Requirements:
 - Only return valid JSON, no additional text`;
 
     try {
+      if (!model) {
+        throw new Error('Gemini API key is not configured. Please set NEXT_PUBLIC_GEMINI_API_KEY environment variable.');
+      }
+
       const result = await model.generateContent(prompt);
       const response = result.response;
       const text = response.text();
@@ -45,18 +70,28 @@ Requirements:
       
       const data = JSON.parse(jsonMatch[0]);
       
+      // Validate and sanitize AI response
+      if (!data || typeof data !== 'object') {
+        throw new Error('Invalid response format from AI');
+      }
+
+      const modules = Array.isArray(data.modules) ? data.modules : [];
+      if (modules.length === 0) {
+        throw new Error('No modules generated. Please try again.');
+      }
+
       // Create full learning path structure
       const learningPath: LearningPath = {
         id: `path-${Date.now()}`,
-        topic: data.topic || topic,
-        description: data.description,
+        topic: String(data.topic || sanitizedTopic).slice(0, 100),
+        description: String(data.description || '').slice(0, 500),
         createdAt: new Date().toISOString(),
         progress: 0,
-        modules: data.modules.map((moduleData: { title: string; description: string; duration: string }, index: number) => ({
+        modules: modules.slice(0, 10).map((moduleData: { title: string; description: string; duration: string }, index: number) => ({
           id: `module-${Date.now()}-${index}`,
-          title: moduleData.title,
-          description: moduleData.description,
-          duration: moduleData.duration,
+          title: String(moduleData.title || `Module ${index + 1}`).slice(0, 100),
+          description: String(moduleData.description || '').slice(0, 200),
+          duration: String(moduleData.duration || '30 mins'),
           completed: false,
           summary: '',
           questions: []
@@ -74,6 +109,18 @@ Requirements:
    * Generate a detailed summary for a specific module
    */
   async generateModuleSummary(moduleTopic: string, moduleDescription: string): Promise<string> {
+    // Sanitize inputs
+    const sanitizedTopic = String(moduleTopic || '').trim().slice(0, 100);
+    const sanitizedDescription = String(moduleDescription || '').trim().slice(0, 200);
+    
+    if (!sanitizedTopic) {
+      throw new Error('Module topic is required');
+    }
+
+    if (!process.env.NEXT_PUBLIC_GEMINI_API_KEY) {
+      throw new Error('Gemini API key is not configured.');
+    }
+
     const prompt = `Generate a comprehensive learning summary for this module:
 
 Topic: ${moduleTopic}
@@ -90,6 +137,10 @@ Keep it educational and easy to understand.
 Length: 200-300 words.`;
 
     try {
+      if (!model) {
+        throw new Error('Gemini API key is not configured.');
+      }
+
       const result = await model.generateContent(prompt);
       const response = result.response;
       return response.text();
@@ -103,7 +154,19 @@ Length: 200-300 words.`;
    * Generate practice questions for a specific module
    */
   async generateQuestions(moduleTopic: string, count: number = 3): Promise<Question[]> {
-    const prompt = `Generate ${count} multiple-choice practice questions for the topic: "${moduleTopic}"
+    // Validate and sanitize inputs
+    const sanitizedTopic = String(moduleTopic || '').trim().slice(0, 100);
+    if (!sanitizedTopic) {
+      throw new Error('Module topic is required');
+    }
+    
+    const questionCount = Math.min(Math.max(1, Math.floor(count)), 10); // Limit between 1-10
+
+    if (!process.env.NEXT_PUBLIC_GEMINI_API_KEY) {
+      throw new Error('Gemini API key is not configured.');
+    }
+
+    const prompt = `Generate ${questionCount} multiple-choice practice questions for the topic: "${sanitizedTopic}"
 
 Return a JSON array with this exact structure:
 [
@@ -136,14 +199,34 @@ Requirements:
       
       const questionsData = JSON.parse(jsonMatch[0]);
       
-      // Transform to Question type
-      const questions: Question[] = questionsData.map((questionData: { question: string; options: string[]; correctAnswer: number; explanation: string }, index: number) => ({
-        id: `q-${Date.now()}-${index}`,
-        question: questionData.question,
-        options: questionData.options,
-        correctAnswer: questionData.correctAnswer,
-        explanation: questionData.explanation
-      }));
+      if (!Array.isArray(questionsData)) {
+        throw new Error('Invalid questions format');
+      }
+      
+      // Transform to Question type with validation
+      const questions: Question[] = questionsData
+        .slice(0, questionCount)
+        .map((questionData: { question: string; options: string[]; correctAnswer: number; explanation: string }, index: number) => {
+          const options = Array.isArray(questionData.options) 
+            ? questionData.options.slice(0, 4).map(opt => String(opt).slice(0, 200))
+            : [];
+          
+          if (options.length < 2) {
+            throw new Error(`Question ${index + 1} must have at least 2 options`);
+          }
+
+          const correctAnswer = typeof questionData.correctAnswer === 'number' 
+            ? Math.max(0, Math.min(options.length - 1, questionData.correctAnswer))
+            : 0;
+
+          return {
+            id: `q-${Date.now()}-${index}`,
+            question: String(questionData.question || '').slice(0, 500),
+            options,
+            correctAnswer,
+            explanation: String(questionData.explanation || '').slice(0, 500)
+          };
+        });
 
       return questions;
     } catch (error) {
@@ -178,6 +261,18 @@ Requirements:
    * Generate learning path from uploaded file content
    */
   async generateLearningPathFromContent(content: string, fileName: string): Promise<LearningPath> {
+    // Sanitize inputs
+    const sanitizedContent = String(content || '').trim();
+    const sanitizedFileName = String(fileName || 'Untitled').slice(0, 100);
+    
+    if (!sanitizedContent || sanitizedContent.length < 50) {
+      throw new Error('Content is too short. Please provide more content.');
+    }
+
+    if (!process.env.NEXT_PUBLIC_GEMINI_API_KEY) {
+      throw new Error('Gemini API key is not configured.');
+    }
+
     const prompt = `Analyze this educational content and create a structured learning path:
 
 Content: ${content.substring(0, 5000)} ${content.length > 5000 ? '...(truncated)' : ''}
@@ -203,6 +298,10 @@ Requirements:
 - Only return valid JSON, no additional text`;
 
     try {
+      if (!model) {
+        throw new Error('Gemini API key is not configured.');
+      }
+
       const result = await model.generateContent(prompt);
       const response = result.response;
       const text = response.text();
@@ -214,17 +313,27 @@ Requirements:
       
       const data = JSON.parse(jsonMatch[0]);
       
+      // Validate AI response
+      if (!data || typeof data !== 'object') {
+        throw new Error('Invalid response format from AI');
+      }
+
+      const modules = Array.isArray(data.modules) ? data.modules : [];
+      if (modules.length === 0) {
+        throw new Error('No modules generated from content. Please try again.');
+      }
+
       const learningPath: LearningPath = {
         id: `path-${Date.now()}`,
-        topic: data.topic || fileName,
-        description: data.description,
+        topic: String(data.topic || sanitizedFileName).slice(0, 100),
+        description: String(data.description || '').slice(0, 500),
         createdAt: new Date().toISOString(),
         progress: 0,
-        modules: data.modules.map((moduleData: { title: string; description: string; duration: string }, index: number) => ({
+        modules: modules.slice(0, 10).map((moduleData: { title: string; description: string; duration: string }, index: number) => ({
           id: `module-${Date.now()}-${index}`,
-          title: moduleData.title,
-          description: moduleData.description,
-          duration: moduleData.duration,
+          title: String(moduleData.title || `Module ${index + 1}`).slice(0, 100),
+          description: String(moduleData.description || '').slice(0, 200),
+          duration: String(moduleData.duration || '30 mins'),
           completed: false,
           summary: '',
           questions: []
@@ -260,6 +369,10 @@ Generate a brief, encouraging message (2-3 sentences) that:
 Keep it positive and actionable.`;
 
     try {
+      if (!model) {
+        return 'Keep up the great work! Continue with the next module to build on your knowledge.';
+      }
+
       const result = await model.generateContent(prompt);
       const response = result.response;
       return response.text();
@@ -308,6 +421,10 @@ Requirements:
 - Only return valid JSON array, no additional text`;
 
     try {
+      if (!model) {
+        throw new Error('Gemini API key is not configured.');
+      }
+
       const result = await model.generateContent(prompt);
       const response = result.response;
       const text = response.text();
