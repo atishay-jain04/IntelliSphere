@@ -123,8 +123,8 @@ Requirements:
 
     const prompt = `Generate a comprehensive learning summary for this module:
 
-Topic: ${moduleTopic}
-Description: ${moduleDescription}
+Topic: ${sanitizedTopic}
+Description: ${sanitizedDescription}
 
 Create a detailed summary that includes:
 - Key concepts and definitions
@@ -187,6 +187,10 @@ Requirements:
 - Only return valid JSON array, no additional text`;
 
     try {
+      if (!model) {
+        throw new Error('Gemini API key is not configured.');
+      }
+
       const result = await model.generateContent(prompt);
       const response = result.response;
       const text = response.text();

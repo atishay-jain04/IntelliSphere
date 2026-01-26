@@ -47,7 +47,7 @@ export default function DashboardPage() {
     }
   };
 
-  const handleFileUpload = (fileId: string, fileName: string) => {
+  const handleFileUpload = (_fileId: string, _fileName: string) => {
     // File upload handled by FileUpload component
     // This callback can be used for additional processing if needed
   };
